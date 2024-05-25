@@ -16,3 +16,85 @@ El objetivo principal de este trabajo es explorar y comprender el modelo de prog
 A lo largo de este proyecto, examinaremos detalladamente cómo Go aborda la concurrencia, desde los conceptos fundamentales hasta las prácticas avanzadas. Mediante la comparación y el contraste del enfoque de programación concurrente de Go con el modelo de Threads de Java, buscamos identificar las fortalezas y debilidades de Go en términos de concurrencia.
 
 Este trabajo combinará la investigación teórica con ejemplos prácticos en Go, con el objetivo de proporcionar una visión integral de cómo se maneja la programación concurrente en este lenguaje. Al finalizar, esperamos haber adquirido un mayor entendimiento de las estrategias y técnicas utilizadas en Go para abordar la concurrencia y haber generado un recurso útil para otros desarrolladores interesados en este tema.
+
+## Modelo de programación concurrente en Go
+
+En Go, el modelo de programación concurrente se basa en dos conceptos fundamentales: goroutines y canales.
+
+### Goroutines
+
+Las goroutines son funciones ligeras que se ejecutan concurrentemente. A diferencia de los hilos de Java, las goroutines son muy eficientes y se pueden crear fácilmente. Go utiliza un scheduler para administrar las goroutines, lo que permite una concurrencia a gran escala sin los problemas asociados con los hilos pesados.
+
+Para crear una goroutine en Go, se utiliza la palabra clave `go` seguida de una llamada a función. Por ejemplo:
+
+```go
+func main() {
+    go fmt.Println("hello from goroutine")
+    fmt.Println("hello from main")
+}
+```
+
+En este ejemplo, se crea una goroutine que imprime "hello from goroutine", mientras que la función principal imprime "hello from main".
+
+### Canales
+
+Los canales son mecanismos de comunicación entre goroutines. Permiten enviar y recibir datos de manera síncrona o asíncrona. Los canales actúan como tuberías que conectan goroutines entre sí.
+
+Para crear un canal en Go, se utiliza la palabra clave `make` seguida del tipo de datos que transportarán. Por ejemplo:
+
+```go
+c := make(chan string)
+c <- "hello"
+msg := <-c
+fmt.Println(msg)
+```
+
+Este código crea un canal de cadenas, envía "hello" a través del canal y recibe el mensaje del canal, imprimiendo "hello".
+
+### Comunicación y colaboración entre goroutines
+
+Go proporciona varias formas de comunicación y colaboración entre goroutines, incluyendo:
+
+* Canales: como se mencionó anteriormente, los canales permiten enviar y recibir datos entre goroutines.
+* Mutexes: Go proporciona mutexes (mutual exclusion) para sincronizar el acceso a recursos compartidos.
+* WaitGroups: WaitGroups permiten a las goroutines esperar a que otras goroutines completen sus tareas.
+
+### Ventajas y desventajas
+
+El modelo de programación concurrente de Go ofrece varias ventajas, incluyendo:
+
+* Eficiencia: las goroutines son muy ligeras y se pueden crear fácilmente, lo que permite una concurrencia a gran escala.
+* Simplicidad: el modelo de canales y goroutines es fácil de entender y utilizar.
+* Flexibilidad: Go proporciona varias formas de comunicación y colaboración entre goroutines.
+
+Sin embargo, el modelo de Go también tiene algunas desventajas, como:
+
+* Aprendizaje: el modelo de concurrencia de Go puede ser difícil de aprender para los desarrolladores sin experiencia previa.
+* Error handling: Go no proporciona un mecanismo de manejo de errores integrado para la concurrencia.
+
+## Prevención de problemas comunes en programación concurrente en Go
+
+En Go, se han implementado diversas características y prácticas para prevenir y mitigar los problemas comunes asociados con la programación concurrente, como las condiciones de carrera, los bloqueos, los bloqueos de progreso, la inversión de prioridad y la escasez de recursos. A continuación, se detallan algunas de las estrategias utilizadas en Go para abordar estos problemas:
+
+### 1. Evitar condiciones de carrera
+
+Go aborda las condiciones de carrera mediante el uso de canales para la comunicación entre goroutines. Al utilizar canales para enviar y recibir datos, se evita la necesidad de compartir memoria entre goroutines, lo que reduce significativamente las posibilidades de condiciones de carrera.
+
+### 2. Prevención de deadlock
+
+Para prevenir deadlock, Go proporciona primitivas de sincronización como mutexes y canales. Al utilizar estas primitivas de manera adecuada y evitar bloqueos innecesarios, se puede reducir la posibilidad de deadlock en programas concurrentes en Go.
+
+### 3. Evitar livelock
+
+Go fomenta el uso de select statements en canales para evitar livelock. El uso de select permite a las goroutines seleccionar de múltiples canales, lo que evita que una goroutine se bloquee indefinidamente esperando en un solo canal.
+
+### 4. Mitigación de resource starvation
+
+Para mitigar la escasez de recursos, Go ofrece mecanismos como WaitGroups y context para controlar y coordinar la ejecución de goroutines. Estos mecanismos ayudan a garantizar que las goroutines se ejecuten de manera equitativa y no se queden esperando indefinidamente por recursos.
+
+### 5. Prevención de priority inversion
+
+Go aborda la inversión de prioridad mediante el uso de primitivas de sincronización como mutexes y semáforos. Al gestionar cuidadosamente el acceso a recursos compartidos y evitar bloqueos prolongados, se puede prevenir la inversión de prioridad en programas concurrentes en Go.
+
+En resumen, Go ofrece un conjunto de herramientas y prácticas que ayudan a los desarrolladores a escribir programas concurrentes seguros y eficientes. Al comprender y aplicar correctamente estas técnicas, es posible evitar los problemas comunes asociados con la programación concurrente y desarrollar software robusto y confiable en Go.
+
