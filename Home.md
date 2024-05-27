@@ -1,4 +1,4 @@
-## Programación Concurrente Go
+## Programación Concurrente en Go
 
 Integrantes del grupo:
 - Jean Álvarez
