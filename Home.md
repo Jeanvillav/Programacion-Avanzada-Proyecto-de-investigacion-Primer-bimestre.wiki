@@ -29,12 +29,16 @@ Para crear una goroutine en Go, se utiliza la palabra clave `go` seguida de una 
 
 ```go
 func main() {
-    go fmt.Println("hello from goroutine")
-    fmt.Println("hello from main")
+	go fmt.Println("hello from goroutine") // Creamos una goroutine
+	fmt.Println("hello from main")
+	time.Sleep(100 * time.Millisecond) // Pausa breve para dar tiempo a la goroutine a ejecutarse
 }
+
 ```
 
 En este ejemplo, se crea una goroutine que imprime "hello from goroutine", mientras que la función principal imprime "hello from main".
+
+La llamada a `time.Sleep(100 * time.Millisecond)` da al scheduler tiempo para asegurarse de que la goroutine pueda ejecutarse antes de que el programa principal termine.
 
 ### Canales
 
@@ -44,9 +48,48 @@ Para crear un canal en Go, se utiliza la palabra clave `make` seguida del tipo d
 
 ```go
 c := make(chan string)
+```
+
+Aquí hemos creado un canal, en donde `chan` es una palabra clave que se utiliza para declarar un tipo de dato que representa un canal.
+
+Para enviar datos a un canal, se utiliza el operador `<-` junto con el nombre del canal. Por ejemplo:
+
+```go
 c <- "hello"
+```
+
+Esto enviará el valor "hello" al canal c.
+
+Para recibir datos de un canal, también se utiliza el operador <-, pero en el lado derecho de una expresión de asignación. Por ejemplo:
+
+```go
 msg := <-c
-fmt.Println(msg)
+```
+
+## Ejemplo de uso 
+
+```go
+func main() {
+	// Crear un canal para comunicación
+	c := make(chan string)
+	// Crear un canal para sincronización
+	done := make(chan bool)
+
+	// Goroutine receptora
+	go func() {
+		msg := <-c
+		fmt.Println(msg)
+		// Enviar una señal de finalización
+		done <- true
+	}()
+
+	 // Enviar un mensaje al canal
+	c <- "hello"
+
+	// Esperar a que la goroutine receptora termine
+	<-done
+}
+
 ```
 
 Este código crea un canal de cadenas, envía "hello" a través del canal y recibe el mensaje del canal, imprimiendo "hello".
