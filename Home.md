@@ -144,9 +144,22 @@ Estrategia para evitar livelocks:
 
 Para mitigar la escasez de recursos, Go ofrece mecanismos como WaitGroups y context para controlar y coordinar la ejecución de goroutines. Estos mecanismos ayudan a garantizar que las goroutines se ejecuten de manera equitativa y no se queden esperando indefinidamente por recursos.
 
+La escasez de recursos ocurre cuando un goroutine no puede avanzar debido a la falta de recursos disponibles, como memoria, CPU o canales.
+
+Estrategias para evitar la escasez de recursos:
+
+- Limita el número de goroutines en ejecución simultánea.
+- Utiliza un pool de goroutines para reutilizar los goroutines en lugar de crearlos y destruirlos constantemente.
+
 ### 5. Prevención de priority inversion
 
 Go aborda la inversión de prioridad mediante el uso de primitivas de sincronización como mutexes y semáforos. Al gestionar cuidadosamente el acceso a recursos compartidos y evitar bloqueos prolongados, se puede prevenir la inversión de prioridad en programas concurrentes en Go.
+
+La inversión de prioridad ocurre cuando un goroutine de alta prioridad se bloquea esperando un recurso que está siendo utilizado por un goroutine de baja prioridad.
+
+Estrategia para evitar la inversión de prioridad:
+
+- Utiliza un mutex con prioridad heredada (priority inheritance) para asegurar que el goroutine de baja prioridad hereda la prioridad del goroutine de alta prioridad mientras mantiene el mutex bloqueado.
 
 En resumen, Go ofrece un conjunto de herramientas y prácticas que ayudan a los desarrolladores a escribir programas concurrentes seguros y eficientes. Al comprender y aplicar correctamente estas técnicas, es posible evitar los problemas comunes asociados con la programación concurrente y desarrollar software robusto y confiable en Go.
 
