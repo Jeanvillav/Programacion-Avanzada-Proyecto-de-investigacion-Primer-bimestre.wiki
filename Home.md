@@ -131,7 +131,7 @@ Para prevenir deadlock, Go proporciona primitivas de sincronización como mutexe
 
 Go fomenta el uso de select statements en canales para evitar livelock. El uso de select permite a las goroutines seleccionar de múltiples canales, lo que evita que una goroutine se bloquee indefinidamente esperando en un solo canal.
 
-Un livelock es una situación en la que dos o más goroutines (hilos de ejecución) se bloquean mutuamente, pero siguen consumiendo ciclos de CPU, impidiendo que el programa avance. 
+Un livelock es una situación en la que dos o más goroutines (hilos de ejecución) se bloquean mutuamente, pero siguen consumiendo ciclos de CPU, impidiendo que el programa avance, siempre están cambiando sus estados debido a las acciones del otro. Entran en un ciclo de cambio de estado y no pueden continuar. 
 
 Esto puede ocurrir cuando los goroutines intentan adquirir recursos en un orden diferente.
 Estrategia para evitar livelocks:
