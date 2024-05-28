@@ -207,13 +207,6 @@ Estrategia para evitar livelocks:
 - Utilizar un mecanismo de backoff aleatorio cuando un goroutine no puede adquirir un recurso.
 
 ```go
-import (
-	"fmt"//funciones de entrada/salida como Println
-	"math/rand"
-	"sync"//Proporciona primitivas de sincronización como WaitGroup
-	"time"
-)
-
 func main() {
 	rand.Seed(time.Now().UnixNano())
 	wg := sync.WaitGroup{}
@@ -243,7 +236,7 @@ func main() {
 				default:
 					fmt.Println("Goroutine 1 esperando")
 					time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)// Esperar antes de reintentar
-				}
+			        }
 			}
 		}
 	}()//Cierra la declaración de la goroutine
@@ -289,11 +282,6 @@ Estrategias para evitar la escasez de recursos:
 - Utiliza un pool de goroutines para reutilizar los goroutines en lugar de crearlos y destruirlos constantemente.
 
 ```go
-import (
-	"fmt"
-	"sync" // Paquete que proporciona primitivas de sincronización como WaitGroup
-)
-
 func main() {
 	const maxWorkers = 10 // Definimos el número máximo de workers permitidos
 
@@ -336,11 +324,6 @@ Estrategia para evitar la inversión de prioridad:
 - Utiliza un mutex con prioridad heredada (priority inheritance) para asegurar que el goroutine de baja prioridad hereda la prioridad del goroutine de alta prioridad mientras mantiene el mutex bloqueado.
 
 ```go
-import (
-	"fmt"
-	"sync" // Paquete que proporciona primitivas de sincronización como Mutex y WaitGroup
-)
-
 func main() {
 	// Crear una instancia de Mutex
 	mutex := sync.Mutex{}
