@@ -100,7 +100,73 @@ Go proporciona varias formas de comunicación y colaboración entre goroutines, 
 
 * Canales: como se mencionó anteriormente, los canales permiten enviar y recibir datos entre goroutines.
 * Mutexes: Go proporciona mutexes (mutual exclusion) para sincronizar el acceso a recursos compartidos.
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+var (
+	counter int
+	mu      sync.Mutex // Mutex para proteger el acceso a counter
+)
+
+func increment() {
+	mu.Lock() // Bloquea el mutex para asegurar exclusión mutua
+	counter++
+	mu.Unlock() // Desbloquea el mutex para permitir el acceso a otras goroutines
+}
+
+func main() {
+	go increment()
+	go increment()
+
+	time.Sleep(time.Second)
+	fmt.Println("Counter:", counter)
+}
+
+```
+
 * WaitGroups: WaitGroups permiten a las goroutines esperar a que otras goroutines completen sus tareas.
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+var (
+	counter int
+	mu      sync.Mutex
+	wg      sync.WaitGroup
+)
+
+func increment() {
+	defer wg.Done() // Asegura que wg.Done() se llame al final de la función
+
+	mu.Lock() 
+	counter++
+	mu.Unlock() 
+}
+
+func main() {
+	wg.Add(2) // Indica que estamos esperando a que dos goroutines terminen
+
+	go increment() 
+	go increment() 
+
+	wg.Wait() // Espera a que ambas goroutines terminen
+
+	fmt.Println("Counter:", counter) 
+}
+
+```
 
 ### Ventajas y desventajas
 
