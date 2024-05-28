@@ -206,6 +206,77 @@ Estrategia para evitar livelocks:
 
 - Utilizar un mecanismo de backoff aleatorio cuando un goroutine no puede adquirir un recurso.
 
+```go
+import (
+	"fmt"//funciones de entrada/salida como Println
+	"math/rand"
+	"sync"//Proporciona primitivas de sincronización como WaitGroup
+	"time"
+)
+
+func main() {
+	rand.Seed(time.Now().UnixNano())
+	wg := sync.WaitGroup{}
+	wg.Add(2)
+
+	resource1 := make(chan struct{}, 1)
+	resource1 <- struct{}{}
+	resource2 := make(chan struct{}, 1)
+	resource2 <- struct{}{}
+	// Goroutine 1
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 5; i++ {//La goroutine intentará adquirir ambos recursos hasta 5 veces.
+			for {
+				select {
+				case <-resource1:// Intentar adquirir resource1
+					select {
+					case <-resource2:// Intentar adquirir resource2
+						fmt.Println("Goroutine 1 adquirió ambos recursos")
+						resource1 <- struct{}{} // Liberar resource1
+						resource2 <- struct{}{} // Liberar resource2
+						return
+					default:
+						fmt.Println("Goroutine 1 liberando resource1")
+						resource1 <- struct{}{}//Si resource2 no está disponible, libera resource1
+					}
+				default:
+					fmt.Println("Goroutine 1 esperando")
+					time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)// Esperar antes de reintentar
+				}
+			}
+		}
+	}()//Cierra la declaración de la goroutine
+
+	// Goroutine 2
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 5; i++ {
+			for {
+				select {
+				case <-resource2:// Intentar adquirir resource2
+					select {
+					case <-resource1: // Intentar adquirir resource1
+						fmt.Println("Goroutine 2 adquirió ambos recursos")
+						resource2 <- struct{}{}// Liberar resource2
+						resource1 <- struct{}{}// Liberar resource1
+						return
+					default:
+						fmt.Println("Goroutine 2 liberando resource2")
+						resource2 <- struct{}{} // Liberar resource2
+					}
+				default:
+					fmt.Println("Goroutine 2 esperando")
+					time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)// Esperar antes de reintentar
+				}
+			}
+		}
+	}()
+
+	wg.Wait() // Esperar a que las goroutines terminen
+}
+```
+
 ### 4. Mitigación de resource starvation
 
 Para mitigar la escasez de recursos, Go ofrece mecanismos como WaitGroups y context para controlar y coordinar la ejecución de goroutines. Estos mecanismos ayudan a garantizar que las goroutines se ejecuten de manera equitativa y no se queden esperando indefinidamente por recursos.
@@ -217,6 +288,43 @@ Estrategias para evitar la escasez de recursos:
 - Limita el número de goroutines en ejecución simultánea.
 - Utiliza un pool de goroutines para reutilizar los goroutines en lugar de crearlos y destruirlos constantemente.
 
+```go
+import (
+	"fmt"
+	"sync" // Paquete que proporciona primitivas de sincronización como WaitGroup
+)
+
+func main() {
+	const maxWorkers = 10 // Definimos el número máximo de workers permitidos
+
+	jobs := make(chan int, 100) // Creamos un canal de trabajos con un buffer de tamaño 100
+
+	wg := sync.WaitGroup{} // Creamos una instancia de WaitGroup
+
+	// Iniciamos un bucle para crear maxWorkers goroutines (hilos de trabajo)
+	for i := 0; i < maxWorkers; i++ {
+		wg.Add(1) // Incrementamos el contador interno de WaitGroup en 1
+		// Creamos una nueva goroutine
+		go func() {
+			defer wg.Done() // Se llamará a wg.Done() cuando la goroutine termine
+			// Bucle infinito para procesar trabajos
+			for job := range jobs {
+				fmt.Printf("Trabajador %d procesando trabajo %d\n", i, job)
+			}
+		}()
+	}
+
+	// Enviamos 100 trabajos al canal de trabajos
+	for i := 0; i < 100; i++ {
+		jobs <- i
+	}
+
+	close(jobs) // Cerramos el canal de trabajos para indicar que no se enviarán más trabajos
+
+	wg.Wait() // Esperamos a que todas las goroutines terminen su ejecución
+}
+```
+
 ### 5. Prevención de priority inversion
 
 Go aborda la inversión de prioridad mediante el uso de primitivas de sincronización como mutexes y semáforos. Al gestionar cuidadosamente el acceso a recursos compartidos y evitar bloqueos prolongados, se puede prevenir la inversión de prioridad en programas concurrentes en Go.
@@ -226,6 +334,59 @@ La inversión de prioridad ocurre cuando un goroutine de alta prioridad se bloqu
 Estrategia para evitar la inversión de prioridad:
 
 - Utiliza un mutex con prioridad heredada (priority inheritance) para asegurar que el goroutine de baja prioridad hereda la prioridad del goroutine de alta prioridad mientras mantiene el mutex bloqueado.
+
+```go
+import (
+	"fmt"
+	"sync" // Paquete que proporciona primitivas de sincronización como Mutex y WaitGroup
+)
+
+func main() {
+	// Crear una instancia de Mutex
+	mutex := sync.Mutex{}
+
+	// Definir una función para la tarea de alta prioridad
+	highPriorityTask := func() {
+		// Adquirir el Mutex antes de ejecutar la sección crítica
+		mutex.Lock()
+		// Diferir la liberación del Mutex al final de la función
+		defer mutex.Unlock()
+		fmt.Println("Tarea de alta prioridad en ejecución")
+	}
+
+	// Definir una función para la tarea de baja prioridad
+	lowPriorityTask := func() {
+		// Adquirir el Mutex antes de ejecutar la sección crítica
+		mutex.Lock()
+		// Diferir la liberación del Mutex al final de la función
+		defer mutex.Unlock()
+		fmt.Println("Tarea de baja prioridad en ejecución")
+	}
+
+	// Crear una instancia de WaitGroup
+	wg := sync.WaitGroup{}
+	// Agregar dos goroutines a WaitGroup
+	wg.Add(2)
+
+	// Iniciar una goroutine para ejecutar la tarea de baja prioridad
+	go func() {
+		// Diferir la llamada a wg.Done() al final de la goroutine
+		defer wg.Done()
+		lowPriorityTask()
+	}()
+
+	// Iniciar una goroutine para ejecutar la tarea de alta prioridad
+	go func() {
+		// Diferir la llamada a wg.Done() al final de la goroutine
+		defer wg.Done()
+		highPriorityTask()
+	}()
+
+	// Esperar a que ambas goroutines finalicen
+	wg.Wait()
+}
+```
+
 
 En resumen, Go ofrece un conjunto de herramientas y prácticas que ayudan a los desarrolladores a escribir programas concurrentes seguros y eficientes. Al comprender y aplicar correctamente estas técnicas, es posible evitar los problemas comunes asociados con la programación concurrente y desarrollar software robusto y confiable en Go.
 
