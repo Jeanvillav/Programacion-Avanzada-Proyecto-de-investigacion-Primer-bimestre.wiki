@@ -100,6 +100,28 @@ Go proporciona varias formas de comunicación y colaboración entre goroutines, 
 
 * Canales: como se mencionó anteriormente, los canales permiten enviar y recibir datos entre goroutines.
 * Mutexes: Go proporciona mutexes (mutual exclusion) para sincronizar el acceso a recursos compartidos.
+* WaitGroups: WaitGroups permiten a las goroutines esperar a que otras goroutines completen sus tareas.
+
+### Ventajas y desventajas
+
+El modelo de programación concurrente de Go ofrece varias ventajas, incluyendo:
+
+* Eficiencia: las goroutines son muy ligeras y se pueden crear fácilmente, lo que permite una concurrencia a gran escala.
+* Simplicidad: el modelo de canales y goroutines es fácil de entender y utilizar.
+* Flexibilidad: Go proporciona varias formas de comunicación y colaboración entre goroutines.
+
+Sin embargo, el modelo de Go también tiene algunas desventajas, como:
+
+* Aprendizaje: el modelo de concurrencia de Go puede ser difícil de aprender para los desarrolladores sin experiencia previa.
+* Error handling: Go no proporciona un mecanismo de manejo de errores integrado para la concurrencia.
+
+## Prevención de problemas comunes en programación concurrente en Go
+
+En Go, se han implementado diversas características y prácticas para prevenir y mitigar los problemas comunes asociados con la programación concurrente, como las condiciones de carrera, los bloqueos, los bloqueos de progreso, la inversión de prioridad y la escasez de recursos. A continuación, se detallan algunas de las estrategias utilizadas en Go para abordar estos problemas:
+
+### 1. Evitar condiciones de carrera
+
+Go aborda las condiciones de carrera mediante el uso de canales para la comunicación entre goroutines. Al utilizar canales para enviar y recibir datos, se evita la necesidad de compartir memoria entre goroutines, lo que reduce significativamente las posibilidades de condiciones de carrera.
 
 ```go
 package main
@@ -131,7 +153,10 @@ func main() {
 
 ```
 
-* WaitGroups: WaitGroups permiten a las goroutines esperar a que otras goroutines completen sus tareas.
+
+### 2. Prevención de deadlock
+
+Para prevenir deadlock, Go proporciona primitivas de sincronización como mutexes y canales. Al utilizar estas primitivas de manera adecuada y evitar bloqueos innecesarios, se puede reducir la posibilidad de deadlock en programas concurrentes en Go.
 
 ```go
 package main
@@ -167,31 +192,6 @@ func main() {
 }
 
 ```
-
-### Ventajas y desventajas
-
-El modelo de programación concurrente de Go ofrece varias ventajas, incluyendo:
-
-* Eficiencia: las goroutines son muy ligeras y se pueden crear fácilmente, lo que permite una concurrencia a gran escala.
-* Simplicidad: el modelo de canales y goroutines es fácil de entender y utilizar.
-* Flexibilidad: Go proporciona varias formas de comunicación y colaboración entre goroutines.
-
-Sin embargo, el modelo de Go también tiene algunas desventajas, como:
-
-* Aprendizaje: el modelo de concurrencia de Go puede ser difícil de aprender para los desarrolladores sin experiencia previa.
-* Error handling: Go no proporciona un mecanismo de manejo de errores integrado para la concurrencia.
-
-## Prevención de problemas comunes en programación concurrente en Go
-
-En Go, se han implementado diversas características y prácticas para prevenir y mitigar los problemas comunes asociados con la programación concurrente, como las condiciones de carrera, los bloqueos, los bloqueos de progreso, la inversión de prioridad y la escasez de recursos. A continuación, se detallan algunas de las estrategias utilizadas en Go para abordar estos problemas:
-
-### 1. Evitar condiciones de carrera
-
-Go aborda las condiciones de carrera mediante el uso de canales para la comunicación entre goroutines. Al utilizar canales para enviar y recibir datos, se evita la necesidad de compartir memoria entre goroutines, lo que reduce significativamente las posibilidades de condiciones de carrera.
-
-### 2. Prevención de deadlock
-
-Para prevenir deadlock, Go proporciona primitivas de sincronización como mutexes y canales. Al utilizar estas primitivas de manera adecuada y evitar bloqueos innecesarios, se puede reducir la posibilidad de deadlock en programas concurrentes en Go.
 
 ### 3. Evitar livelock
 
