@@ -229,3 +229,10 @@ Estrategia para evitar la inversión de prioridad:
 
 En resumen, Go ofrece un conjunto de herramientas y prácticas que ayudan a los desarrolladores a escribir programas concurrentes seguros y eficientes. Al comprender y aplicar correctamente estas técnicas, es posible evitar los problemas comunes asociados con la programación concurrente y desarrollar software robusto y confiable en Go.
 
+### Fuentes: 
+https://github.com/FuenRob/Tour-de-Go/blob/main/9.Concurrencia.md
+
+https://www.tutorialesprogramacionya.com/goya/detalleconcepto.php?codigo=40&inicio=30&punto=40
+
+https://coffeebytes.dev/es/go-introduccion-a-las-goroutines-y-concurrencia/
+
